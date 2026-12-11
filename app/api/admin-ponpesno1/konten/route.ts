@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { verifyToken } from "@/lib/auth";
 import defaultKonten from "@/data/konten.json";
 
@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseAdmin
     .from("konten")
     .select("value")
     .eq("key", KEY)
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json();
 
-  const { error } = await supabase
+  const { error } = await supabaseAdmin
     .from("konten")
     .upsert({ key: KEY, value: body }, { onConflict: "key" });
 
