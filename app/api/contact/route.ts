@@ -3,7 +3,6 @@ import { Resend } from "resend";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { checkRateLimit } from "@/lib/rateLimiter";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 const toEmail = process.env.CONTACT_EMAIL_TO || "ponpesthoriqulirsyad@gmail.com";
 
 /**
@@ -77,6 +76,8 @@ export async function POST(req: Request) {
 
     // 2. Kirim Notifikasi Email via Resend — semua input di-escape untuk mencegah XSS
     try {
+      // Dibuat di sini, bukan di level modul: new Resend() melempar error tanpa API key dan menggagalkan build
+      const resend = new Resend(process.env.RESEND_API_KEY);
       await resend.emails.send({
         from: "Website Pesantren <onboarding@resend.dev>",
         to: toEmail,

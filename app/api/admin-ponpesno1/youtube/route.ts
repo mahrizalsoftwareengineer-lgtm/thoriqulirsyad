@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { verifyToken } from "@/lib/auth";
 
 const TABLE = "youtube_videos";
@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseAdmin
     .from(TABLE)
     .select("id,embed_code,created_at")
     .order("created_at", { ascending: false });
@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Simpan video ID murni (bukan embed_code mentah) untuk keamanan
-  const { error } = await supabase.from(TABLE).insert({ embed_code: videoId });
+  const { error } = await supabaseAdmin.from(TABLE).insert({ embed_code: videoId });
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -95,7 +95,7 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: "Missing id" }, { status: 400 });
   }
 
-  const { error } = await supabase.from(TABLE).delete().eq("id", id);
+  const { error } = await supabaseAdmin.from(TABLE).delete().eq("id", id);
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
